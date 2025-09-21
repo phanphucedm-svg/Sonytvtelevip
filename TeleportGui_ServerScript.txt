@@ -1,0 +1,25 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+
+local TeleportToPos = ReplicatedStorage:FindFirstChild("TeleportToPos")
+if not TeleportToPos then
+    TeleportToPos = Instance.new("RemoteEvent")
+    TeleportToPos.Name = "TeleportToPos"
+    TeleportToPos.Parent = ReplicatedStorage
+end
+
+
+local allowedIds = {
+    [123456789] = true -- thay bằng UserId của bạn
+}
+
+
+TeleportToPos.OnServerEvent:Connect(function(player, targetPos)
+    if allowedIds[player.UserId] then
+        if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+            player.Character.HumanoidRootPart.CFrame = CFrame.new(targetPos)
+        end
+    else
+        warn(player.Name .. " (ID: " .. player.UserId .. ") tried to teleport without permission.")
+    end
+end)

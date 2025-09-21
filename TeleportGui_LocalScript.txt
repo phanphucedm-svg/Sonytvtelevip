@@ -1,0 +1,58 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TeleportToPos = ReplicatedStorage:WaitForChild("TeleportToPos")
+
+local gui = script.Parent
+local btnRoof = gui:WaitForChild("BtnRoof")
+local btnShop = gui:WaitForChild("BtnShop")
+local fadeFrame = gui:WaitForChild("FadeFrame")
+local tpSound = gui:WaitForChild("TpSound")
+local tpIcon = gui:WaitForChild("TpIcon")
+local tpText = gui:WaitForChild("TpText")
+
+local TweenService = game:GetService("TweenService")
+
+
+local coords = {
+    Roof = Vector3.new(150, 36, -260),
+    Shop = Vector3.new(200, 20, -100)
+}
+
+
+local function fadeTeleport(targetPos)
+    tpSound:Play()
+
+    
+    local tweenIn = TweenService:Create(fadeFrame, TweenInfo.new(0.5), {BackgroundTransparency = 0})
+    tweenIn:Play()
+    tweenIn.Completed:Wait()
+
+    
+    tpIcon.Visible = true
+    tpText.Visible = true
+
+    
+    for i = 6, 1, -1 do
+        tpText.Text = "Teleporting in " .. i .. "..."
+        task.wait(1)
+    end
+
+    
+    tpIcon.Visible = false
+    tpText.Visible = false
+
+    
+    TeleportToPos:FireServer(targetPos)
+
+    
+    local tweenOut = TweenService:Create(fadeFrame, TweenInfo.new(0.5), {BackgroundTransparency = 1})
+    tweenOut:Play()
+end
+
+
+btnRoof.MouseButton1Click:Connect(function()
+    fadeTeleport(coords.Roof)
+end)
+
+btnShop.MouseButton1Click:Connect(function()
+    fadeTeleport(coords.Shop)
+end)
